@@ -1,0 +1,76 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// Dimensions of the map
+#define ROWS 5
+#define COLS 7
+
+void drawMap(char map[ROWS][COLS]) {
+    // Clear the screen (Works on most terminals)
+    system("clear || cls"); 
+    
+    printf("USE WASD TO MOVE @ TO THE $\n");
+    printf("---------------------------\n");
+    for (int i = 0; i < ROWS; i++) {
+        for (int j = 0; j < COLS; j++) {
+            printf("%c", map[i][j]);
+        }
+        printf("\n");
+    }
+}
+
+int main() {
+    // 1. Initialize the Map
+    char map[ROWS][COLS] = {
+        {'#', '#', '#', '#', '#', '#', '#'},
+        {'#', ' ', ' ', '@', ' ', ' ', '#'},
+        {'#', ' ', ' ', '#', ' ', ' ', '#'},
+        {'#', ' ', ' ', '$', ' ', ' ', '#'},
+        {'#', '#', '#', '#', '#', '#', '#'}
+    };
+
+    // 2. Track Player Position (Current indices)
+    int pRow = 1;
+    int pCol = 3;
+    char input;
+    int running = 1;
+
+    while (running) {
+        drawMap(map);
+        printf("\nMove (W/A/S/D): ");
+        scanf(" %c", &input); // Note the space before %c to catch the newline
+
+        // Calculate Target Position
+        int nextRow = pRow;
+        int nextCol = pCol;
+
+        if (input == 'w' || input == 'W') nextRow--;
+        else if (input == 's' || input == 'S') nextRow++;
+        else if (input == 'a' || input == 'A') nextCol--;
+        else if (input == 'd' || input == 'D') nextCol++;
+        else if (input == 'q') break; // Quit game
+
+        // 3. Collision and Logic Check
+        if (map[nextRow][nextCol] == '#') {
+            // It's a wall, do nothing
+            continue;
+        } 
+        else if (map[nextRow][nextCol] == '$') {
+            // It's the goal!
+            map[pRow][pCol] = ' '; // Clear old spot
+            map[nextRow][nextCol] = '@'; // Move to goal
+            drawMap(map);
+            printf("\nCONGRATULATIONS! YOU REACHED THE GOAL!\n");
+            running = 0;
+        } 
+        else {
+            // It's an empty space, move the player
+            map[pRow][pCol] = ' ';      // Erase old position
+            pRow = nextRow;             // Update coordinate
+            pCol = nextCol;             // Update coordinate
+            map[pRow][pCol] = '@';      // Draw new position
+        }
+    }
+
+    return 0;
+}
